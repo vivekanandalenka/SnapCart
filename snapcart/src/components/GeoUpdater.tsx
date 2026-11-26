@@ -1,0 +1,55 @@
+
+"use client";
+
+import { getSocket } from "@/lib/socket";
+import React, { useEffect } from "react";
+
+function GeoUpdater({ userId }: { userId: string }) {
+  useEffect(() => {
+    if (!userId) return;
+
+    const socket = getSocket();
+
+    // Send user ID and socket ID to the server
+    socket.on("connect", () => {
+  console.log("Socket connected:", socket.id);
+  console.log("Sending identity:", userId);
+
+  socket.emit("identity", userId);
+});
+
+if (socket.connected) {
+  console.log("Socket already connected:", socket.id);
+  console.log("Sending identity:", userId);
+
+  socket.emit("identity", userId);
+}
+    if (!navigator.geolocation) return;
+
+    const watcher = navigator.geolocation.watchPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+
+        socket.emit("update-location", {
+          userId,
+          latitude: lat,
+          longitude: lon
+        });
+      },
+      (err) => {
+        console.log(err);
+      },
+      { enableHighAccuracy: true }
+    );
+
+    return () => {
+      navigator.geolocation.clearWatch(watcher);
+      socket.off("connect");
+    };
+  }, [userId]);
+
+  return null;
+}
+
+export default GeoUpdater;

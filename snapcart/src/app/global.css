@@ -1,0 +1,10 @@
+@import "tailwindcss";
+.scrllbar-hide::-webkit-scrollbar{
+    display: none;
+}
+
+/* Hide scrollbar for IE , Edge and firefox */
+.scrollbar-hide{
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
